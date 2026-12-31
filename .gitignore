@@ -1,0 +1,15 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs and local tooling
+*.log
+node_modules/
+.cache/

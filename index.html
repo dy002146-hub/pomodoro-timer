@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="一个纯前端、无需构建的番茄钟：专注计时、休息提醒、任务名、统计与完成记录，数据保存在浏览器 localStorage。">
+  <meta name="theme-color" content="#e4572e">
+  <title>番茄钟 · Pomodoro Timer</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Pomodoro Timer</p>
+        <h1>番茄钟</h1>
+        <p class="subtitle">专注一段时间，认真休息一会儿。所有数据只保存在你的浏览器里。</p>
+      </div>
+      <div class="hero-badge" aria-label="纯前端静态应用">纯前端 · 无需登录</div>
+    </header>
+
+    <div class="layout">
+      <section class="card timer-card" aria-labelledby="timer-heading">
+        <h2 id="timer-heading" class="sr-only">计时器</h2>
+
+        <div class="phase-tabs" role="tablist" aria-label="当前阶段">
+          <span class="phase-tab" data-phase-tab="focus" role="tab" aria-selected="true">专注</span>
+          <span class="phase-tab" data-phase-tab="short" role="tab" aria-selected="false">短休息</span>
+          <span class="phase-tab" data-phase-tab="long" role="tab" aria-selected="false">长休息</span>
+        </div>
+
+        <label class="task-field">
+          <span>当前任务</span>
+          <input id="task-input" type="text" maxlength="80" placeholder="例如：写周报、背单词、整理照片" autocomplete="off">
+        </label>
+
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 300 300" role="img" aria-label="倒计时进度圆环">
+            <circle class="ring-track" cx="150" cy="150" r="132"></circle>
+            <circle id="ring-progress" class="ring-progress" cx="150" cy="150" r="132"></circle>
+          </svg>
+          <div class="ring-center">
+            <div id="phase-label" class="phase-label">专注</div>
+            <div id="time-display" class="time-display" aria-live="off">25:00</div>
+            <div id="status-text" class="status-text" aria-live="polite">准备好了就开始</div>
+            <div class="cycle-dots" id="cycle-dots" aria-label="本轮番茄进度"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="reset-button" class="button button-secondary" type="button">重置</button>
+          <button id="toggle-button" class="button button-primary" type="button">开始专注</button>
+          <button id="skip-button" class="button button-secondary" type="button">跳过</button>
+        </div>
+
+        <p class="hint">刷新或关掉页面再打开，正在进行的计时会按结束时间恢复。</p>
+      </section>
+
+      <div class="side-column">
+        <section class="card" aria-labelledby="settings-heading">
+          <div class="section-heading">
+            <h2 id="settings-heading">设置</h2>
+            <span id="settings-note">修改后自动保存</span>
+          </div>
+
+          <div class="preset-row" aria-label="时长预设">
+            <button class="preset-button" type="button" data-preset="classic">经典<br><small>25 / 5 / 15</small></button>
+            <button class="preset-button" type="button" data-preset="deep">深度<br><small>50 / 10 / 20</small></button>
+            <button class="preset-button" type="button" data-preset="light">轻量<br><small>15 / 3 / 10</small></button>
+          </div>
+
+          <div class="duration-grid">
+            <label>
+              <span>专注（分钟）</span>
+              <input id="focus-minutes" type="number" min="1" max="180" step="1" inputmode="numeric">
+            </label>
+            <label>
+              <span>短休息（分钟）</span>
+              <input id="short-minutes" type="number" min="1" max="60" step="1" inputmode="numeric">
+            </label>
+            <label>
+              <span>长休息（分钟）</span>
+              <input id="long-minutes" type="number" min="1" max="120" step="1" inputmode="numeric">
+            </label>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>
+                <strong>自动开始下一阶段</strong>
+                <small>专注结束后自动进入休息，反之亦然</small>
+              </span>
+              <input id="auto-start" type="checkbox" role="switch">
+            </label>
+            <label class="toggle-row">
+              <span>
+                <strong>结束响铃</strong>
+                <small>使用 WebAudio 生成提示音，不需要音频文件</small>
+              </span>
+              <input id="sound-enabled" type="checkbox" role="switch">
+            </label>
+            <label class="toggle-row">
+              <span>
+                <strong>桌面通知</strong>
+                <small id="notification-note">开启时浏览器会请求通知权限</small>
+              </span>
+              <input id="notifications-enabled" type="checkbox" role="switch">
+            </label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="stats-heading">
+          <div class="section-heading">
+            <h2 id="stats-heading">统计</h2>
+            <span>最近 7 天</span>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <strong id="today-count">0</strong>
+              <span>今日专注次数</span>
+            </div>
+            <div class="stat">
+              <strong id="today-minutes">0</strong>
+              <span>今日专注分钟</span>
+            </div>
+            <div class="stat">
+              <strong id="total-count">0</strong>
+              <span>累计完成番茄</span>
+            </div>
+          </div>
+
+          <div id="week-chart" class="week-chart" aria-label="最近七天每天完成的专注次数"></div>
+        </section>
+
+        <section class="card" aria-labelledby="history-heading">
+          <div class="section-heading">
+            <h2 id="history-heading">完成记录</h2>
+            <button id="clear-history" class="text-button danger" type="button">清空</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+          <p id="history-empty" class="empty-state">还没有完成记录。完成第一个番茄后会出现在这里。</p>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>数据存储在浏览器 localStorage，清除浏览器数据会一并删除。</span>
+      <span>MIT License</span>
+    </footer>
+  </main>
+</body>
+</html>

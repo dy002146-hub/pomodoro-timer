@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="番茄钟图标">
+  <circle cx="64" cy="72" r="46" fill="#e4572e"/>
+  <circle cx="47" cy="55" r="13" fill="#ff8a5c" opacity="0.75"/>
+  <path d="M64 34c-3-13 5-24 20-28-1 14-8 24-20 28Z" fill="#2e9e62"/>
+  <path d="M64 38c-12-9-27-9-39 0 9 10 24 12 39 0Z" fill="#35b36f"/>
+  <path d="M64 42c11-10 26-11 39-3-8 11-23 13-39 3Z" fill="#278a55"/>
+  <rect x="60" y="28" width="8" height="18" rx="4" fill="#7a4a21"/>
+</svg>
